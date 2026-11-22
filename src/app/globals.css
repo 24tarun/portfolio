@@ -1,85 +1,58 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  height: 100%;
-  margin: 0;
-  padding: 0;
+:root {
+  color-scheme: light;
+  --paper: #fffefa;
+  --ink: #252822;
+  --muted: #77796f;
+  --line: #e9e8df;
+  --link: #426b50;
 }
 
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-  font-family: var(--font-geist-sans);
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
 }
-
-@layer base {
-  :root {
-    --font-geist-sans: 'Google Sans', sans-serif;
-    /* Updated light mode variables to reflect the dark navy/white theme */
-    --background: 240 100% 10%; /* Dark Navy Blue */
-    --foreground: 0 0% 98%; /* White */
-    --card: 240 100% 15%; /* Slightly Lighter Dark Navy */
-    --card-foreground: 0 0% 98%; /* White */
-    --popover: 240 100% 10%; /* Dark Navy Blue */
-    --popover-foreground: 0 0% 98%; /* White */
-    --primary: 0 0% 98%; /* White (for primary elements like buttons/links) */
-    --primary-foreground: 240 100% 10%; /* Dark Navy Blue (for text on primary elements) */
-    --secondary: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --secondary-foreground: 0 0% 98%; /* White */
-    --muted: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --muted-foreground: 0 0% 62.8%; /* Lighter Gray */
-    --accent: 240 3.7% 25%; /* Slightly lighter navy for hover/accent */
-    --accent-foreground: 0 0% 98%; /* White */
-    --destructive: 0 62.8% 30.6%; /* Darker Red */
-    --destructive-foreground: 0 0% 98%; /* White */
-    --border: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --input: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --ring: 0 0% 98%; /* White Ring */
-    --radius: 0.5rem;
-  }
-
-  /* Dark theme definition remains, but the default (:root) is now dark */
-  .dark {
-    --background: 240 100% 10%; /* Dark Navy Blue */
-    --foreground: 0 0% 98%; /* Very Light Gray/White */
-    --card: 240 100% 15%; /* Slightly Lighter Dark Navy */
-    --card-foreground: 0 0% 98%; /* White */
-    --popover: 240 100% 10%; /* Dark Navy Blue */
-    --popover-foreground: 0 0% 98%; /* White */
-    --primary: 0 0% 98%; /* White for Primary elements in dark mode */
-    --primary-foreground: 240 100% 10%; /* Dark Navy Blue for text on primary */
-    --secondary: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --secondary-foreground: 0 0% 98%; /* White */
-    --muted: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --muted-foreground: 0 0% 62.8%; /* Lighter Gray */
-    --accent: 240 3.7% 25%; /* Slightly lighter navy for hover/accent */
-    --accent-foreground: 0 0% 98%; /* White */
-    --destructive: 0 62.8% 30.6%; /* Darker Red */
-    --destructive-foreground: 0 0% 98%; /* White */
-    --border: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --input: 240 3.7% 15.9%; /* Dark Gray/Navy */
-    --ring: 0 0% 98%; /* White Ring */
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    /* Apply the default background and foreground colors */
-    @apply bg-background text-foreground;
-  }
-}
-
-/* Update selection colors to match the new theme */
-::selection {
-  background-color: hsl(var(--primary)); /* White selection background */
-  color: hsl(var(--primary-foreground)); /* Navy text selection */
-}
-::-moz-selection { /* Code for Firefox */
-  background-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.page-shell { width: min(100% - 40px, 680px); min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.site-name { color: var(--ink); font-weight: 700; text-decoration: none; letter-spacing: -.025em; }
+nav { display: flex; flex-wrap: wrap; gap: 20px; }
+nav a { color: var(--muted); font-size: 14px; text-decoration: none; }
+nav a:hover { color: var(--ink); }
+article { padding: 74px 0 56px; }
+.eyebrow { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+h1 { max-width: 590px; margin: 0; font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 600; letter-spacing: -.055em; line-height: 1.18; }
+.intro { max-width: 570px; margin: 22px 0 0; color: #55584f; font-size: 17px; }
+.section { margin-top: 62px; }
+h2 { margin: 0 0 18px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.project-list { padding: 0; margin: 0; list-style: none; }
+.project-list li { padding: 16px 0 18px; border-top: 1px solid var(--line); }
+.project-list li:last-child { border-bottom: 1px solid var(--line); }
+.project-list a { font-weight: 600; text-decoration: none; }
+.project-list a span { font-size: 13px; }
+.project-list p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: auto; padding: 20px 0 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.social-links { display: flex; align-items: center; gap: 18px; }
+.social-links a { display: inline-flex; align-items: center; color: var(--muted); text-decoration: none; }
+.social-links a:hover { color: var(--link); }
+.social-links svg { width: 16px; height: 16px; }
+@media (max-width: 520px) {
+  .page-shell { width: min(100% - 32px, 680px); }
+  .site-header { align-items: flex-start; flex-direction: column; gap: 8px; padding: 20px 0; }
+  nav { gap: 18px; }
+  article { padding-top: 54px; }
+  .section { margin-top: 48px; }
+  footer { align-items: flex-start; flex-direction: column; gap: 10px; }
 }

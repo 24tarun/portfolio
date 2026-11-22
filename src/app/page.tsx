@@ -1,44 +1,62 @@
-import Link from "next/link";
-import { Mail, Download } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+
+const projects = [
+  {
+    name: "Tarun’s Beer Review",
+    url: "https://tarunsbeerreview.tarunh.com/",
+  },
+  {
+    name: "TAS",
+    url: "https://tas.tarunh.com/",
+  },
+];
 
 export default function Home() {
   return (
-    <main className="flex flex-col justify-center min-h-screen bg-background text-foreground p-4 md:p-8">
-      <div className="max-w-3xl mx-auto space-y-6 md:space-y-8 w-full">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-normal leading-normal text-foreground">
-          Hello! My name is Tarun Hariharan
-        </h1>
+    <main className="page-shell">
+      <header className="site-header">
+        <a className="site-name" href="/">Tarun Hariharan</a>
+        <nav aria-label="Main navigation">
+          <a href="#about">About</a>
+          <a href="#projects">Projects</a>
+          <a href="/resume.pdf" download="Tarun_Resume.pdf">Resume</a>
+        </nav>
+      </header>
 
-        <p className="text-lg md:text-xl text-foreground/90">
-          I'm currently a masters student at Saarland University. I use this website as a portfolio and also to host and test a few of my projects
+      <article>
+        <p className="eyebrow">Hello, I’m Tarun.</p>
+        <h1>A little corner of the internet for my work.</h1>
+        <p className="intro" id="about">
+          I’m a master’s student at Saarland University. I use this site to share
+          a few projects, and to try things out along the way.
         </p>
 
-        <div className="flex items-center justify-start space-x-4 md:space-x-6 pt-4">
-          <a href="/resume.pdf" download="Tarun_Resume.pdf" className="text-sm text-foreground hover:text-accent-foreground transition-colors flex items-center gap-1" aria-label="Download Resume">
-            <Download className="h-4 w-4" /> Resume
-          </a>
-          <Link href="https://github.com/24tarun" target="_blank" rel="noopener noreferrer" className="text-sm text-foreground hover:text-accent-foreground transition-colors flex items-center gap-1" aria-label="GitHub Profile">
-            <FaGithub className="h-4 w-4" /> GitHub
-          </Link>
-          <Link href="https://www.linkedin.com/in/tarun2k01/" target="_blank" rel="noopener noreferrer" className="text-sm text-foreground hover:text-accent-foreground transition-colors flex items-center gap-1" aria-label="LinkedIn Profile">
-            <FaLinkedin className="h-4 w-4" /> LinkedIn
-          </Link>
-          <Link href="mailto:tarun2k01@gmail.com" className="text-sm text-foreground hover:text-accent-foreground transition-colors flex items-center gap-1" aria-label="Send Email">
-            <Mail className="h-4 w-4" /> Mail
-          </Link>
-        </div>
+        <section className="section" id="projects">
+          <h2>Projects</h2>
+          <ul className="project-list">
+            {projects.map((project) => (
+              <li key={project.name}>
+                <a href={project.url} target="_blank" rel="noreferrer">
+                  {project.name} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
 
-        <div className="mt-8 space-y-4">
-          <h2 className="text-2xl font-semibold text-foreground">Check out my projects</h2>
-          <a href="https://tarunsbeerreview.tarunh.com/" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-accent-foreground transition-colors underline block mt-2">
-            tarunsbeerreview.tarunh.com
+      <footer>
+        <span>Thanks for stopping by.</span>
+        <div className="social-links" aria-label="Social links">
+          <a href="https://github.com/24tarun" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <FaGithub />
           </a>
-          <a href="https://tas.tarunh.com/" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-accent-foreground transition-colors underline block">
-            tas.tarunh.com
+          <a href="https://www.linkedin.com/in/tarun2k01/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <FaLinkedin />
           </a>
+          <a href="mailto:tarun2k01@gmail.com">Email</a>
         </div>
-      </div>
+      </footer>
     </main>
   );
 }
