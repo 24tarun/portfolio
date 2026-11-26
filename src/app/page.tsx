@@ -24,12 +24,6 @@ export default function Home() {
       </header>
 
       <article>
-        <h1>Hello, I’m Tarun.</h1>
-        <p className="intro" id="about">
-          I’m a master’s student at Saarland University. This is my corner of
-          the internet for a few projects and things I’m working on.
-        </p>
-
         <section className="section" id="projects">
           <h2>Projects</h2>
           <ul className="project-list">
