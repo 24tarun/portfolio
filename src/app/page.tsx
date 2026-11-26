@@ -17,18 +17,17 @@ export default function Home() {
       <header className="site-header">
         <a className="site-name" href="/">Tarun Hariharan</a>
         <nav aria-label="Main navigation">
-          <a href="#about">About</a>
           <a href="#projects">Projects</a>
+          <a href="https://github.com/24tarun" target="_blank" rel="noreferrer">GitHub</a>
           <a href="/resume.pdf" download="Tarun_Resume.pdf">Resume</a>
         </nav>
       </header>
 
       <article>
-        <p className="eyebrow">Hello, I’m Tarun.</p>
-        <h1>A little corner of the internet for my work.</h1>
+        <h1>Hello, I’m Tarun.</h1>
         <p className="intro" id="about">
-          I’m a master’s student at Saarland University. I use this site to share
-          a few projects, and to try things out along the way.
+          I’m a master’s student at Saarland University. This is my corner of
+          the internet for a few projects and things I’m working on.
         </p>
 
         <section className="section" id="projects">
@@ -36,8 +35,9 @@ export default function Home() {
           <ul className="project-list">
             {projects.map((project) => (
               <li key={project.name}>
+                <span className="project-kind">PROJECT</span>
                 <a href={project.url} target="_blank" rel="noreferrer">
-                  {project.name} <span aria-hidden="true">↗</span>
+                  {project.name}
                 </a>
               </li>
             ))}
