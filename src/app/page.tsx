@@ -2,12 +2,16 @@ import { FaGithub, FaLinkedin } from "react-icons/fa";
 
 const projects = [
   {
-    name: "Tarun’s Beer Review",
-    url: "https://tarunsbeerreview.tarunh.com/",
-  },
-  {
+    date: "2026-11-25",
+    displayDate: "25 Nov, 2026",
     name: "TAS",
     url: "https://tas.tarunh.com/",
+  },
+  {
+    date: "2026-04-17",
+    displayDate: "17 Apr, 2026",
+    name: "Tarun’s Beer Review",
+    url: "https://tarunsbeerreview.tarunh.com/",
   },
 ];
 
@@ -28,6 +32,7 @@ export default function Home() {
           <ul className="project-list">
             {projects.map((project) => (
               <li key={project.name}>
+                <time dateTime={project.date}>{project.displayDate}</time>
                 <a href={project.url} target="_blank" rel="noreferrer">
                   {project.name}
                 </a>

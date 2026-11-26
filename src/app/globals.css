@@ -26,7 +26,7 @@ body {
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
-.page-shell { width: min(100% - 40px, 600px); min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; }
+.page-shell { width: min(100% - 40px, 600px); min-height: 100vh; margin: 0 auto; padding-top: 3rem; display: flex; flex-direction: column; }
 .site-header { padding: 0 0 26px; }
 .site-name { display: inline-block; margin: 0 0 22px; color: var(--foreground); font-size: 32px; font-weight: 700; letter-spacing: -.04em; line-height: 1.2; }
 .site-header nav { display: flex; gap: 18px; }
@@ -37,7 +37,8 @@ h1 { margin: 0 0 15px; font-size: 1.4rem; font-weight: 700; line-height: 1.4; }
 .intro { margin: 0; color: var(--foreground); }
 .section { margin-top: 0; }
 .project-list { padding: 0; margin: 0; list-style: none; }
-.project-list li { padding: 3px 0; }
+.project-list li { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 2px 0; }
+.project-list time { color: var(--foreground); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: nowrap; }
 .project-list a { font-size: 1.08em; }
 .project-list a span { display: none; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: auto; padding: 32px 0 28px; color: var(--foreground); font-size: 16px; }
@@ -47,5 +48,6 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 @media (max-width: 520px) {
   .page-shell { width: min(100% - 32px, 600px); }
   .site-name { margin-top: 8px; font-size: 28px; }
+  .project-list li { grid-template-columns: 126px minmax(0, 1fr); gap: 10px; }
   footer { align-items: flex-start; flex-direction: column; gap: 10px; }
 }
