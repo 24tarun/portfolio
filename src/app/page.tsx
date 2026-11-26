@@ -24,12 +24,10 @@ export default function Home() {
       </header>
 
       <article>
-        <section className="section" id="projects">
-          <h2>Projects</h2>
+        <section className="section" id="projects" aria-label="Projects">
           <ul className="project-list">
             {projects.map((project) => (
               <li key={project.name}>
-                <span className="project-kind">PROJECT</span>
                 <a href={project.url} target="_blank" rel="noreferrer">
                   {project.name}
                 </a>
