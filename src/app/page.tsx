@@ -43,7 +43,6 @@ export default function Home() {
       </article>
 
       <footer>
-        <span>Thanks for stopping by.</span>
         <div className="social-links" aria-label="Social links">
           <a href="https://github.com/24tarun" target="_blank" rel="noreferrer" aria-label="GitHub">
             <FaGithub />
