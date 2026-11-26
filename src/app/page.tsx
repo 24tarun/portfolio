@@ -21,14 +21,13 @@ export default function Home() {
       <header className="site-header">
         <a className="site-name" href="/">Tarun Hariharan</a>
         <nav aria-label="Main navigation">
-          <a href="#projects">Projects</a>
           <a href="https://github.com/24tarun" target="_blank" rel="noreferrer">GitHub</a>
           <a href="/resume.pdf" download="Tarun_Resume.pdf">Resume</a>
         </nav>
       </header>
 
       <article>
-        <section className="section" id="projects" aria-label="Projects">
+        <section className="section" aria-label="Projects">
           <ul className="project-list">
             {projects.map((project) => (
               <li key={project.name}>
