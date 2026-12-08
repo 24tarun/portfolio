@@ -1,17 +1,17 @@
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { Github, Linkedin } from "lucide-react";
 
 const projects = [
   {
     date: "2026-11-25",
     displayDate: "25 Nov, 2026",
     name: "TAS",
-    url: "https://tas.tarunh.com/",
+    url: "/projects/tas",
   },
   {
     date: "2026-04-17",
     displayDate: "17 Apr, 2026",
     name: "Tarun’s Beer Review",
-    url: "https://tarunsbeerreview.tarunh.com/",
+    url: "/projects/beer-review",
   },
 ];
 
@@ -32,9 +32,7 @@ export default function Home() {
             {projects.map((project) => (
               <li key={project.name}>
                 <time dateTime={project.date}>{project.displayDate}</time>
-                <a href={project.url} target="_blank" rel="noreferrer">
-                  {project.name}
-                </a>
+                <a href={project.url}>{project.name}</a>
               </li>
             ))}
           </ul>
@@ -44,10 +42,10 @@ export default function Home() {
       <footer>
         <div className="social-links" aria-label="Social links">
           <a href="https://github.com/24tarun" target="_blank" rel="noreferrer" aria-label="GitHub">
-            <FaGithub />
+            <Github />
           </a>
           <a href="https://www.linkedin.com/in/tarun2k01/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-            <FaLinkedin />
+            <Linkedin />
           </a>
           <a href="mailto:tarun2k01@gmail.com">Email</a>
         </div>

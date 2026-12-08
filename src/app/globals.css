@@ -39,6 +39,21 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 .project-list time { flex: 0 0 130px; font-family: monospace; font-size: 15px; font-style: normal; white-space: nowrap; }
 .project-list a:visited { color: var(--visited); }
 
+.project-post { margin-top: 3.25rem; }
+.project-post h1 {
+  margin: 0 0 1.35rem;
+  color: var(--heading);
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.15;
+}
+.project-post time {
+  display: block;
+  margin-bottom: 2rem;
+  font-family: monospace;
+  font-size: 15px;
+}
+.project-post p { margin: 0 0 1.2rem; }
+
 footer { display: flex; justify-content: center; align-items: center; gap: 18px; padding: 25px 0; }
 .social-links { display: flex; align-items: center; gap: 18px; }
 .social-links a { display: inline-flex; align-items: center; }
