@@ -75,6 +75,7 @@ footer { display: flex; justify-content: center; align-items: center; gap: 18px;
 .blog-article-heading h1 { color: var(--heading); text-decoration:underline; text-underline-offset:0.14em; }
 .preview-article h1 { color: var(--heading); }
 .markdown-body { line-height: 1.7; }
+.markdown-body p { margin: 0 0 1.25em; }
 .markdown-body img { display:block; max-width:100%; height:auto; margin:1.5rem auto; }
 .markdown-body .presentation-embed { display:block; width:100%; height:78vh; min-height:560px; margin:24px 0; border:1px solid currentColor; }
 .markdown-body pre { overflow:auto; padding:12px; background:var(--background); }
