@@ -19,6 +19,13 @@ function inline(text: string): ReactNode[] {
   return result;
 }
 
+function inlineWithBreaks(text: string): ReactNode[] {
+  return text.split("\n").flatMap((line, index) => [
+    ...(index ? [<br key={`break-${index}`} />] : []),
+    ...inline(line),
+  ]);
+}
+
 export function Markdown({ source }: { source: string }) {
   const blocks = source.trim().split(/\n\s*\n/);
   return <div className="markdown-body">{blocks.map((raw, i) => {
@@ -38,6 +45,6 @@ export function Markdown({ source }: { source: string }) {
     if (/^[-*+]\s/m.test(block)) return <ul key={i}>{block.split("\n").map((line, j) => <li key={j}>{inline(line.replace(/^[-*+]\s+/, ""))}</li>)}</ul>;
     if (/^\d+\.\s/m.test(block)) return <ol key={i}>{block.split("\n").map((line, j) => <li key={j}>{inline(line.replace(/^\d+\.\s+/, ""))}</li>)}</ol>;
     if (/^!\[[^\]]*\]\([^)]+\)$/.test(block)) return <p className="image-block" key={i}>{inline(block)}</p>;
-    return <p key={i}>{inline(block.replace(/\n/g, " "))}</p>;
+    return <p key={i}>{inlineWithBreaks(block)}</p>;
   })}</div>;
 }
