@@ -23,6 +23,8 @@ export function Markdown({ source }: { source: string }) {
   const blocks = source.trim().split(/\n\s*\n/);
   return <div className="markdown-body">{blocks.map((raw, i) => {
     const block = raw.trim();
+    const pdf = block.match(/^\[\[pdf:(\/[a-z0-9._/-]+\.pdf)\]\]$/i);
+    if (pdf) return <iframe key={i} className="presentation-embed" src={pdf[1]} title="Presentation slides" />;
     if (/^```/.test(block)) return <pre key={i}><code>{block.replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, "")}</code></pre>;
     const heading = block.match(/^(#{1,4})\s+(.+)$/);
     if (heading) {
