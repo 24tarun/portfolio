@@ -110,23 +110,24 @@ footer { display: flex; justify-content: center; align-items: center; gap: 18px;
 .editor-message { margin:12px 0; }
 @media(max-width:600px) { .editor-layout { grid-template-columns:1fr; }.editor-sidebar { min-height:auto; border-right:0; border-bottom:1px solid currentColor; }.editor-sidebar-heading { padding:8px 12px; }.sidebar-posts { display:flex; max-height:120px; overflow:auto; }.sidebar-post { min-width:150px; }.account-card { padding:8px 12px; }.writing-area { padding:15px; }.editor-fields-row { grid-template-columns:1fr 1fr; gap:10px; } }
 .admin-editor .site-header nav { align-items:center; gap:14px; }
+.admin-editor.page-shell { width:auto; max-width:720px; margin:0 auto; padding:20px; }
 .admin-editor .site-header nav form { display:inline; }
 .text-button,.post-select { padding:0; border:0; background:transparent; color:var(--link); font:inherit; cursor:pointer; }
 .text-button:hover,.post-select:hover { text-decoration:underline; }
-.editor-workspace { display:grid; grid-template-columns:150px minmax(0,1fr); gap:24px; align-items:start; }
-.editor-mode { display:block; margin:20px 0; padding:10px 14px; border:1px solid currentColor; }
+.editor-workspace { display:block; }
+.editor-mode { display:flex; gap:18px; margin:20px 0; padding:10px 14px; border:1px solid currentColor; }
 .editor-mode legend { padding:0 6px; }
-.editor-mode label { display:flex; align-items:center; gap:6px; margin:8px 0; cursor:pointer; }
+.editor-mode label { display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; }
 .editor-mode input { appearance:auto; }
 .editor-work-area { min-width:0; }
 .editor-post-list { margin-top:10px; }
 .editor-post-list li { align-items:center; gap:12px; }
 .post-select { text-align:left; }
-.simple-editor { max-width:720px; margin-top:20px; }
+.simple-editor { width:100%; max-width:720px; margin-top:20px; }
 .simple-field { display:block; margin:0 0 16px; }
 .simple-field > input:not([type=file]),.simple-field textarea { display:block; width:100%; margin-top:5px; padding:8px; border:1px solid currentColor; border-radius:0; background:var(--background); color:var(--foreground); font:inherit; }
 .simple-field textarea { min-height:42vh; resize:vertical; line-height:1.55; }
 .attach-image input { display:block; margin-top:6px; color:var(--foreground); font:inherit; }
 .simple-editor-actions { display:flex; justify-content:flex-end; gap:18px; padding:12px 0; border-top:1px solid currentColor; }
 .simple-editor-actions button:disabled { opacity:.6; }
-@media(max-width:520px) { .editor-workspace { grid-template-columns:110px minmax(0,1fr); gap:12px; }.editor-post-list li { flex-direction:column; align-items:flex-start; }.editor-mode { padding:8px; } }
+@media(max-width:520px) { .editor-post-list li { flex-direction:column; align-items:flex-start; }.editor-mode { gap:12px; padding:8px; } }
