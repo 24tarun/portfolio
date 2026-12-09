@@ -18,6 +18,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   return <main className="page-shell blog-shell">
     <header className="site-header"><a className="site-name" href="/">Tarun Hariharan</a></header>
     <article className="blog-article"><a className="back-link" href="/">← Home</a><div className="blog-article-heading"><span className="eyebrow">{post.date}</span><h1>{post.title}</h1></div><Markdown source={post.body} /></article>
-    <footer><span>© {new Date().getFullYear()} Tarun Hariharan</span></footer>
+    <footer><span>Tarun Hariharan</span></footer>
   </main>;
 }
