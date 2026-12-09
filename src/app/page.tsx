@@ -22,6 +22,7 @@ export default function Home() {
         <a className="site-name" href="/">Tarun Hariharan</a>
         <nav aria-label="Main navigation">
           <a href="https://github.com/24tarun" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="/blog">Writing</a>
           <a href="/resume.pdf" download="Tarun_Resume.pdf">Resume</a>
         </nav>
       </header>
