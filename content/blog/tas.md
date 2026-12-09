@@ -1,8 +1,6 @@
 ---
 title: "TAS"
-description: "A social to-do list with real stakes."
 date: "2026-11-25"
-tags: "project"
 ---
 
 TAS is a social to-do list with real stakes. You set a deadline, decide what is at stake, and ask someone to vouch for the work when it is done.

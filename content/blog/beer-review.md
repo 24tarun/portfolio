@@ -1,8 +1,6 @@
 ---
 title: "Tarun’s Beer Review"
-description: "A personal beer diary with photos, dates, ratings, and notes."
 date: "2026-04-17"
-tags: "project"
 ---
 
 I wanted a simple place to remember the beers I try—not just their names, but where I had them and what they actually tasted like to me.

@@ -4,9 +4,8 @@ import path from "node:path";
 export type Post = {
   slug: string;
   title: string;
-  description: string;
   date: string;
-  tags: string[];
+  draft: boolean;
   body: string;
 };
 
@@ -22,9 +21,8 @@ function parsePost(slug: string, source: string): Post {
   return {
     slug,
     title: metadata.title || slug.replace(/-/g, " "),
-    description: metadata.description || "",
     date: metadata.date || "",
-    tags: (metadata.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean),
+    draft: metadata.draft === "true",
     body: match?.[2]?.trim() ?? source.trim(),
   };
 }
@@ -37,7 +35,7 @@ export async function getPosts(includeDrafts = false): Promise<Post[]> {
     return post;
   }));
   return posts
-    .filter((post) => includeDrafts || !post.tags.includes("draft"))
+    .filter((post) => includeDrafts || !post.draft)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -49,8 +47,7 @@ export async function getPost(slug: string) {
 
 export function serializePost(post: Omit<Post, "slug">) {
   const quote = (value: string) => JSON.stringify(value);
-  const tags = post.tags.map((tag) => tag.trim()).filter(Boolean).join(", ");
-  return `---\ntitle: ${quote(post.title)}\ndescription: ${quote(post.description)}\ndate: ${quote(post.date)}\ntags: ${quote(tags)}\n---\n\n${post.body.trim()}\n`;
+  return `---\ntitle: ${quote(post.title)}\ndate: ${quote(post.date)}\ndraft: ${post.draft}\n---\n\n${post.body.trim()}\n`;
 }
 
 export function slugify(value: string) {

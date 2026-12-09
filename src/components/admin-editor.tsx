@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Post } from "@/lib/blog";
 
 type Mode = "new" | "edit" | "draft";
-const blank = (): Post => ({ slug: "", title: "", description: "", date: new Date().toISOString().slice(0, 10), tags: [], body: "" });
+const blank = (): Post => ({ slug: "", title: "", date: new Date().toISOString().slice(0, 10), draft: false, body: "" });
 
 export function AdminEditor({ login, name }: { login: string; name: string }) {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -23,17 +23,16 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
     setMode(next); setMessage(""); setHasSelection(false);
     if (next === "new") setPost(blank());
   }
-  function selectPost(item: Post) { setPost({ ...item, tags: [...item.tags] }); setHasSelection(true); setMessage(""); }
+  function selectPost(item: Post) { setPost({ ...item }); setHasSelection(true); setMessage(""); }
   async function save(asDraft: boolean) {
     if (!post.title.trim() || !post.body.trim()) { setMessage("Enter a title and body first."); return; }
     setSaving(true); setMessage("");
-    const tags = post.tags.filter((tag) => tag !== "draft");
-    if (asDraft) tags.push("draft");
-    const response = await fetch("/api/blog/posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...post, tags }) });
+    const draft = asDraft;
+    const response = await fetch("/api/blog/posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...post, draft }) });
     const result = await response.json() as { error?: string; slug?: string };
     setSaving(false);
     if (!response.ok) { setMessage(result.error || "Save failed."); return; }
-    setPost((current) => ({ ...current, slug: result.slug || current.slug, tags }));
+    setPost((current) => ({ ...current, slug: result.slug || current.slug, draft }));
     setHasSelection(true);
     setMessage("Saved. The site updates after deployment.");
     await refresh();
@@ -56,8 +55,8 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
     setPost(blank()); setHasSelection(false); setMessage("Deleted."); await refresh();
   }
 
-  const visible = posts.filter((item) => mode === "draft" ? item.tags.includes("draft") : !item.tags.includes("draft"));
-  const isDraft = post.tags.includes("draft");
+  const visible = posts.filter((item) => mode === "draft" ? item.draft : !item.draft);
+  const isDraft = post.draft;
   return <main className="admin-editor page-shell">
     <header className="site-header"><a className="site-name" href="/">Tarun Hariharan</a><nav><span>{name} (@{login})</span><form action="/api/auth/logout" method="post"><button type="submit" className="text-button">Sign out</button></form></nav></header>
     <div className="editor-workspace">
