@@ -72,7 +72,9 @@ footer { display: flex; justify-content: center; align-items: center; gap: 18px;
 .post-card p,.post-card-meta { margin: 0; color: var(--foreground); font-size: 14px; }
 .post-card-meta { font-family: monospace; }
 .blog-article-heading { margin: 2rem 0; }
-.blog-article-heading h1 { color: var(--heading); text-decoration:underline; text-underline-offset:0.14em; }
+.blog-article-heading .back-link { display:block; margin-bottom:2rem; }
+.blog-article-heading h1 { margin:0; color:var(--heading); font-size:1.5em; font-weight:700; line-height:1.2; }
+.blog-article-heading time { display:block; margin-top:.5rem; font-family:monospace; font-size:15px; }
 .preview-article h1 { color: var(--heading); }
 .markdown-body { line-height: 1.7; }
 .markdown-body p { margin: 0 0 1.25em; }
