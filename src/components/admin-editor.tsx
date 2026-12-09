@@ -60,12 +60,13 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
   const isDraft = post.tags.includes("draft");
   return <main className="admin-editor page-shell">
     <header className="site-header"><a className="site-name" href="/">Tarun Hariharan</a><nav><span>{name} (@{login})</span><form action="/api/auth/logout" method="post"><button type="submit" className="text-button">Sign out</button></form></nav></header>
+    <div className="editor-workspace">
     <fieldset className="editor-mode"><legend>Posts</legend>
       <label><input type="radio" name="mode" checked={mode === "new"} onChange={() => chooseMode("new")} /> New</label>
       <label><input type="radio" name="mode" checked={mode === "edit"} onChange={() => chooseMode("edit")} /> Edit</label>
       <label><input type="radio" name="mode" checked={mode === "draft"} onChange={() => chooseMode("draft")} /> Draft</label>
     </fieldset>
-    {(mode !== "new" && !hasSelection) ? <ul className="project-list editor-post-list">{visible.map((item) => <li key={item.slug}><time>{item.date}</time><button className="post-select" onClick={() => selectPost(item)}>{item.title}</button></li>)}</ul> : <section className="simple-editor">
+    <div className="editor-work-area">{(mode !== "new" && !hasSelection) ? <ul className="project-list editor-post-list">{visible.map((item) => <li key={item.slug}><time>{item.date}</time><button className="post-select" onClick={() => selectPost(item)}>{item.title}</button></li>)}</ul> : <section className="simple-editor">
       <label className="simple-field">Title<input value={post.title} onChange={(event) => setPost({ ...post, title: event.target.value })} /></label>
       <label className="simple-field">Body<textarea value={post.body} onChange={(event) => setPost({ ...post, body: event.target.value })} /></label>
       <label className="simple-field attach-image">Attach image<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={saving} onChange={(event) => { void upload(event.target.files?.[0]); event.currentTarget.value = ""; }} /></label>
@@ -75,6 +76,7 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
         <button className="text-button" disabled={saving} onClick={() => void save(true)}>Save draft</button>
         <button className="text-button" disabled={saving} onClick={() => void save(false)}>{saving ? "Saving…" : isDraft ? "Publish" : post.slug ? "Save changes" : "Publish"}</button>
       </div>
-    </section>}
+    </section>}</div>
+    </div>
   </main>;
 }
