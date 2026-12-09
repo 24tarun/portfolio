@@ -16,8 +16,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = await getPost(slug);
   if (!post || post.draft) notFound();
   return <main className="page-shell blog-shell">
-    <header className="site-header"><a className="site-name" href="/">Tarun Hariharan</a><nav><a href="/blog">All writing</a><a href="/admin">Editor</a></nav></header>
+    <header className="site-header"><a className="site-name" href="/">Tarun Hariharan</a></header>
     <article className="blog-article"><a className="back-link" href="/">← Home</a><div className="blog-article-heading"><span className="eyebrow">{post.date}</span><h1>{post.title}</h1></div><Markdown source={post.body} /></article>
-    <footer><span>© {new Date().getFullYear()} Tarun Hariharan</span><a href="/blog">More writing ↗</a></footer>
   </main>;
 }
