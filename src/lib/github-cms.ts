@@ -59,7 +59,20 @@ export async function githubApi<T>(session: BlogSession, endpoint: string, init:
   });
   if (!response.ok) {
     const detail = await response.text();
-    throw new Error(`GitHub API ${response.status}: ${detail.slice(0, 400)}`);
+    throw new GitHubError(response.status, `GitHub API ${response.status}: ${detail.slice(0, 400)}`);
   }
   return response.status === 204 ? undefined as T : response.json() as Promise<T>;
+}
+
+export class GitHubError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+export function blogError(error: unknown) {
+  if (error instanceof GitHubError) {
+    if (error.status === 401) return { status: 401, error: "GitHub sign-in expired. Sign in again, then retry." };
+    if (error.status === 403) return { status: 403, error: "GitHub denied access. Check repository permissions." };
+    if ([409, 422].includes(error.status)) return { status: 409, error: "GitHub changed while you were saving. Your work is still in the editor. Retry or reload the post." };
+  }
+  return { status: 502, error: "Could not reach GitHub. Your work is still in the editor. Try again." };
 }

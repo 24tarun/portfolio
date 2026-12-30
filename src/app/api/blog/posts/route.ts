@@ -1,49 +1,39 @@
 import { NextResponse } from "next/server";
-import { getBlogSession, githubApi, repoConfig } from "@/lib/github-cms";
-import { getPosts, serializePost, slugify } from "@/lib/blog";
+import { getBlogSession, blogError } from "@/lib/github-cms";
+import { slugify } from "@/lib/blog";
+import { IMAGE_PATH, SHA, referencedImages, validDate, type StagedImage } from "@/lib/blog-editor";
+import { listEditorPosts, saveEditorPost, BlogConflict } from "@/lib/blog-repository";
 
+export const dynamic = "force-dynamic";
 export async function GET() {
   const session = await getBlogSession();
   if (!session) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  return NextResponse.json(await getPosts(true));
+  try { return NextResponse.json(await listEditorPosts(session)); }
+  catch (error) { const result = blogError(error); return NextResponse.json({ error: result.error }, { status: result.status }); }
 }
 
 export async function POST(request: Request) {
   const session = await getBlogSession();
   if (!session) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  const input = await request.json() as { title?: string; date?: string; draft?: boolean; body?: string; slug?: string };
-  const title = input.title?.trim();
-  const oldSlug = input.slug ? slugify(input.slug) : "";
-  const slug = slugify(title || "");
-  if (!title || !slug || !input.body?.trim()) return NextResponse.json({ error: "Title and post body are required." }, { status: 400 });
-  if (input.body.length > 200_000) return NextResponse.json({ error: "Post body must be under 200 KB." }, { status: 413 });
-  const { owner, repo, branch } = repoConfig();
-  const path = `content/blog/${slug}.md`;
-  let sha: string | undefined;
-  let oldSha: string | undefined;
-  if (oldSlug && oldSlug !== slug) {
-    try {
-      await githubApi(session, `/repos/${owner}/${repo}/contents/${path}?ref=${branch}`);
-      return NextResponse.json({ error: "Another post already uses this title and URL." }, { status: 409 });
-    } catch { /* the title-based URL is available */ }
-    try {
-      const oldFile = await githubApi<{ sha: string }>(session, `/repos/${owner}/${repo}/contents/content/blog/${oldSlug}.md?ref=${branch}`);
-      oldSha = oldFile.sha;
-    } catch { /* the post may already have been renamed */ }
-  } else {
-    try {
-      const existing = await githubApi<{ sha: string }>(session, `/repos/${owner}/${repo}/contents/${path}?ref=${branch}`);
-      sha = existing.sha;
-    } catch { /* a missing file is a new post */ }
+  try {
+    const input = await request.json() as { title?: string; date?: string; draft?: boolean; body?: string; slug?: string; urlSlug?: string; revision?: string; images?: StagedImage[] };
+    const title = typeof input.title === "string" ? input.title.trim() : "";
+    const oldSlug = typeof input.slug === "string" ? input.slug : "";
+    const slug = slugify(input.urlSlug || oldSlug || title);
+    const date = input.date || "";
+    if (!title || title.length > 200 || !slug || typeof input.body !== "string" || (!input.draft && !input.body.trim()) || !validDate(date) || (oldSlug && (slugify(oldSlug) !== oldSlug || !SHA.test(input.revision || "")))) {
+      return NextResponse.json({ error: "Enter a valid title, date, URL and post body. Reload existing posts before editing." }, { status: 400 });
+    }
+    if (input.body.length > 200_000) return NextResponse.json({ error: "Post body must be under 200 KB." }, { status: 413 });
+    const referenced = referencedImages(input.body);
+    const images = input.images || [];
+    if (!Array.isArray(images) || images.length > 100 || images.some(image => !image || !IMAGE_PATH.test(image.path) || !SHA.test(image.sha) || !referenced.has(image.path)) || new Set(images.map(image => image.path)).size !== images.length) {
+      return NextResponse.json({ error: "Invalid image attachments. Reattach the images and try again." }, { status: 400 });
+    }
+    const result = await saveEditorPost(session, { slug, title, date, draft: Boolean(input.draft), body: input.body }, oldSlug, input.revision, images);
+    return NextResponse.json(result, { status: 201 });
+  } catch (error) {
+    if (error instanceof BlogConflict) return NextResponse.json({ error: error.message }, { status: 409 });
+    const result = blogError(error); return NextResponse.json({ error: result.error }, { status: result.status });
   }
-  const content = serializePost({ title, date: input.date || new Date().toISOString().slice(0, 10), draft: Boolean(input.draft), body: input.body });
-  const result = await githubApi<{ content: { path: string; sha: string; html_url: string } }>(session, `/repos/${owner}/${repo}/contents/${path}`, {
-    method: "PUT", body: JSON.stringify({ message: `${sha ? "Update" : "Add"} blog post: ${title}`, content: Buffer.from(content).toString("base64"), branch, ...(sha ? { sha } : {}) }),
-  });
-  if (oldSha && oldSlug !== slug) {
-    await githubApi(session, `/repos/${owner}/${repo}/contents/content/blog/${oldSlug}.md`, {
-      method: "DELETE", body: JSON.stringify({ message: `Rename blog post URL: ${oldSlug} to ${slug}`, sha: oldSha, branch }),
-    });
-  }
-  return NextResponse.json({ slug, ...result.content }, { status: 201 });
 }

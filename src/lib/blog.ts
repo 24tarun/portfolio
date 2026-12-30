@@ -11,12 +11,16 @@ export type Post = {
 
 const contentDir = path.join(process.cwd(), "content", "blog");
 
-function parsePost(slug: string, source: string): Post {
+export function parsePost(slug: string, source: string): Post {
   const match = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
   const metadata: Record<string, string> = {};
   for (const line of match?.[1]?.split(/\r?\n/) ?? []) {
     const pair = line.match(/^([\w-]+):\s*(.*)$/);
-    if (pair) metadata[pair[1]] = pair[2].replace(/^['"]|['"]$/g, "");
+    if (pair) {
+      const value = pair[2];
+      try { metadata[pair[1]] = value.startsWith('"') ? JSON.parse(value) : value.replace(/^'|'$/g, ""); }
+      catch { metadata[pair[1]] = value.replace(/^['"]|['"]$/g, ""); }
+    }
   }
   return {
     slug,
@@ -52,5 +56,5 @@ export function serializePost(post: Omit<Post, "slug">) {
 
 export function slugify(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80).replace(/-$/, "");
 }

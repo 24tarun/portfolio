@@ -18,7 +18,18 @@ This is a Next.js portfolio with a GitHub-backed writing editor. Blog posts are 
 3. Ensure the hosting provider deploys when commits land on that branch. For a public repository, the editor asks for GitHub's `public_repo` permission so it can commit Markdown and images. A private repo requires changing the requested scope to `repo` and authorizing the OAuth app for that repository.
 4. Visit `/admin`, choose **Continue with GitHub**, and sign in with the configured allowed account.
 
-The editor can create and edit posts, save drafts using the `draft` tag, publish posts, delete posts, preview Markdown, and upload JPEG, PNG, WebP, GIF, or AVIF images up to 25 MiB. A save creates a commit; the public site shows the changed content after the hosting provider finishes its deployment.
+## Writing and publishing
+
+Visit `/admin` after signing in. The post list reads the current GitHub branch directly, so saved drafts and recently published posts are immediately available in the editor even while the public deployment is building.
+
+- Create a post, choose a publication date, and optionally customize its URL. Existing URLs remain stable when their titles change unless you explicitly edit the URL field.
+- Write Markdown using the toolbar, keyboard shortcuts, or plain text. Switch between Write, Split, and Preview; the preview uses the same renderer as the public blog.
+- Drag one or more images into the Markdown field at the desired insertion point, paste an image from the clipboard, or use the Image button. The editor inserts Markdown automatically and shows a local preview. It accepts JPEG, PNG, WebP, GIF and AVIF; large photos are optimized locally, and images must be at most 3 MiB after optimization.
+- Save draft or Publish. The editor first stages referenced images as Git blobs without updating the branch, then commits the Markdown and images together. A failed save keeps the editor contents and can be retried. A stale revision or URL collision is rejected rather than overwriting another post.
+- Unsaved changes and attached image bytes are stored in IndexedDB for recovery in the same browser. Switching posts prompts before discarding unsaved changes. Cmd/Ctrl+S saves according to the current post's draft status.
+- The public site updates after the hosting provider deploys the commit. Drafts are excluded from the public site, but remain visible in repository history if the repository is public.
+
+Run the editor tests with `node --test tests/blog-editor.test.cjs`. They cover image insertion, Markdown preview, metadata, atomic commits, and conflict handling.
 
 ## Local development
 
