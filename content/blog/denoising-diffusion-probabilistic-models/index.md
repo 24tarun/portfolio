@@ -1,5 +1,5 @@
 ---
-title: "Denoising Diffusion Probabilistic Models"
+title: "[Seminar Presentation] Denoising Diffusion Probabilistic Models"
 date: "2025-08-13"
 draft: false
 ---
