@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const referenced = referencedImages(input.body);
     const images = input.images || [];
     if (!Array.isArray(images) || images.length > 100 || images.some(image => !image || !IMAGE_PATH.test(image.path) || !SHA.test(image.sha) || !referenced.has(image.path)) || new Set(images.map(image => image.path)).size !== images.length) {
-      return NextResponse.json({ error: "Invalid image attachments. Reattach the images and try again." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid attachments. Reattach the files and try again." }, { status: 400 });
     }
     const result = await saveEditorPost(session, { slug, title, date, draft: Boolean(input.draft), body: input.body }, oldSlug, input.revision, images);
     return NextResponse.json(result, { status: 201 });

@@ -1,6 +1,7 @@
 import { githubApi, repoConfig, type BlogSession } from "./github-cms";
 import { parsePost, serializePost, type Post } from "./blog";
-import { referencedImages, IMAGE_PATH, type EditorPost, type StagedImage } from "./blog-editor";
+import { type EditorPost, type StagedImage } from "./blog-editor";
+import { assetPath, postFolder, postPath, referencedAssets } from "./blog-assets";
 
 type Entry = { path: string; type: string; mode: string; sha: string };
 type Tree = { sha: string; truncated: boolean; tree: Entry[] };
@@ -27,9 +28,9 @@ async function blobText(session: BlogSession, base: string, sha: string) {
 
 export async function listEditorPosts(session: BlogSession): Promise<EditorPost[]> {
   const { base, tree } = await readHead(session);
-  const files = tree.tree.filter(item => item.type === "blob" && /^content\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(item.path));
+  const files = tree.tree.filter(item => item.type === "blob" && /^content\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.md$/.test(item.path));
   const posts = await Promise.all(files.map(async file => ({
-    ...parsePost(file.path.slice("content/blog/".length, -3), await blobText(session, base, file.sha)), revision: file.sha,
+    ...parsePost(file.path.slice("content/blog/".length, -"/index.md".length), await blobText(session, base, file.sha)), revision: file.sha,
   })));
   return posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 }
@@ -47,12 +48,10 @@ async function commitChanges(session: BlogSession, state: Head, changes: Change[
   return commit.sha;
 }
 
-const postPath = (slug: string) => `content/blog/${slug}.md`;
-
 export function validatePostTarget(entries: Entry[], oldSlug: string, slug: string, revision?: string) {
   const files = new Map(entries.filter(item => item.type === "blob").map(item => [item.path, item.sha]));
-  if (oldSlug && files.get(postPath(oldSlug)) !== revision) throw new BlogConflict("This post changed on GitHub since you opened it. Reload before saving; your local copy is recoverable.");
-  if ((!oldSlug || oldSlug !== slug) && files.has(postPath(slug))) throw new BlogConflict("A post already uses this URL. Choose a different URL.");
+  if (oldSlug && (!revision || files.get(postPath(oldSlug)) !== revision)) throw new BlogConflict("This post changed on GitHub since you opened it. Reload before saving; your local copy is recoverable.");
+  if ((!oldSlug || oldSlug !== slug) && [...files.keys()].some(path => path.startsWith(postFolder(slug)))) throw new BlogConflict("A post already uses this URL. Choose a different URL.");
   return files;
 }
 
@@ -60,13 +59,25 @@ export async function saveEditorPost(session: BlogSession, post: Post, oldSlug: 
   const state = await readHead(session);
   const files = validatePostTarget(state.tree.tree, oldSlug, post.slug, revision);
   const changes: Change[] = [];
-  for (const image of images) {
-    const path = "public" + image.path;
-    if (files.has(path) && files.get(path) !== image.sha) throw new BlogConflict("An image URL already exists. Reattach that image.");
-    if (!files.has(path)) changes.push({ path, mode: "100644", type: "blob", sha: image.sha });
+  const existingAssets = new Map<string, string>();
+  if (oldSlug) for (const [path, sha] of files) {
+    if (path.startsWith(postFolder(oldSlug)) && path !== postPath(oldSlug)) {
+      const relative = path.slice(postFolder(oldSlug).length);
+      existingAssets.set("./" + relative, sha);
+      if (oldSlug !== post.slug) {
+        changes.push({ path: postFolder(post.slug) + relative, mode: "100644", type: "blob", sha });
+        changes.push({ path, mode: "100644", type: "blob", sha: null });
+      }
+    }
   }
-  for (const path of referencedImages(post.body)) {
-    if (IMAGE_PATH.test(path) && !files.has("public" + path) && !images.some(image => image.path === path)) throw new BlogConflict("A referenced image is missing. Reattach it before saving.");
+  for (const image of images) {
+    const old = existingAssets.get(image.path);
+    if (old && old !== image.sha) throw new BlogConflict("An attachment URL already exists. Reattach that file.");
+    if (!old) changes.push({ path: assetPath(post.slug, image.path), mode: "100644", type: "blob", sha: image.sha });
+    existingAssets.set(image.path, image.sha);
+  }
+  for (const relative of referencedAssets(post.body)) {
+    if (!existingAssets.has(relative)) throw new BlogConflict("A referenced attachment is missing. Reattach it before saving.");
   }
   const content = serializePost(post);
   const blob = await githubApi<{ sha: string }>(session, `${state.base}/git/blobs`, {
@@ -80,6 +91,7 @@ export async function saveEditorPost(session: BlogSession, post: Post, oldSlug: 
 
 export async function deleteEditorPost(session: BlogSession, slug: string, revision: string) {
   const state = await readHead(session);
-  validatePostTarget(state.tree.tree, slug, slug, revision);
-  return commitChanges(session, state, [{ path: postPath(slug), mode: "100644", type: "blob", sha: null }], `Delete blog post: ${slug}`);
+  const files = validatePostTarget(state.tree.tree, slug, slug, revision);
+  const changes: Change[] = [...files.keys()].filter(path => path.startsWith(postFolder(slug))).map(path => ({ path, mode: "100644", type: "blob", sha: null }));
+  return commitChanges(session, state, changes, `Delete blog post: ${slug}`);
 }

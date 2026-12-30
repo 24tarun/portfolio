@@ -39,7 +39,7 @@ function loader(overrides = {}) {
 const load = loader();
 const { insertAt, imageMarkdown, referencedImages, validDate } = load("src/lib/blog-editor.ts");
 const { serializePost, parsePost, slugify } = load("src/lib/blog.ts");
-const imagePath = "/uploads/12345678-1234-1234-1234-123456789abc.webp";
+const imagePath = "./images/12345678-1234-1234-1234-123456789abc.webp";
 const post = { title: "Winter hike", date: "2026-12-26", body: "Start\n\n" + imageMarkdown("photo.webp", imagePath) + "\n\nEnd", slug: "winter-hike", draft: false };
 
 test("image insertion preserves text around a drop and returns the new cursor", () => {
@@ -65,7 +65,7 @@ test("post metadata round-trips quotes, escaped text, draft status and date", ()
 
 function fakeRepository(options = {}) {
   const calls = [];
-  const existing = options.entries || [{ path: "content/blog/old.md", type: "blob", mode: "100644", sha: "original" }];
+  const existing = options.entries || [{ path: "content/blog/old/index.md", type: "blob", mode: "100644", sha: "original" }];
   const mock = {
     repoConfig: () => ({ owner: "owner", repo: "repo", branch: "main" }),
     githubApi: async (_, endpoint, init = {}) => {
@@ -94,7 +94,7 @@ test("saving a renamed post and its attachment atomically creates one non-forced
   const tree = repo.calls.find(call => call.method === "POST" && call.endpoint.endsWith("/git/trees")).body;
   assert.equal(tree.base_tree, "base-tree");
   assert.deepEqual(tree.tree.map(entry => [entry.path, entry.sha]), [
-    ["public" + imagePath, "image-blob"], ["content/blog/winter-hike.md", "post-blob"], ["content/blog/old.md", null],
+    ["content/blog/winter-hike/" + imagePath.slice(2), "image-blob"], ["content/blog/winter-hike/index.md", "post-blob"], ["content/blog/old/index.md", null],
   ]);
   assert.equal(repo.calls.filter(call => call.method === "POST" && call.endpoint.endsWith("/git/commits")).length, 1);
   assert.deepEqual(repo.calls.at(-1).body, { sha: "new-commit", force: false });
@@ -107,7 +107,7 @@ test("stale edits and URL collisions stop before any remote write", async () => 
 });
 test("a missing pending image is rejected before creating a commit", async () => {
   const repo = fakeRepository();
-  await assert.rejects(repo.saveEditorPost({}, post, "", undefined, []), /referenced image is missing/);
+  await assert.rejects(repo.saveEditorPost({}, post, "", undefined, []), /referenced attachment is missing/);
   assert.ok(repo.calls.every(call => call.method === "GET"));
 });
 test("the editor reads current GitHub posts and their blob revisions", async () => {
@@ -158,4 +158,27 @@ test("Markdown preserves blank lines inside fenced code and renders adjacent hea
   const html = renderToStaticMarkup(React.createElement(Markdown, { source: "## Heading\nParagraph\n- first\n- second\n\n```js\na\n\nb\n```" }));
   assert.match(html, /<h2>Heading<\/h2><p>Paragraph<\/p><ul><li>first<\/li><li>second<\/li><\/ul>/);
   assert.match(html, /<pre><code>a\n\nb<\/code><\/pre>/);
+});
+
+test("renaming moves existing assets and deleting removes the complete post folder", async () => {
+  const entries = [
+    { path: "content/blog/old/index.md", type: "blob", mode: "100644", sha: "original" },
+    { path: "content/blog/old/images/photo.webp", type: "blob", mode: "100644", sha: "photo" },
+    { path: "content/blog/old/attachments/slides.pdf", type: "blob", mode: "100644", sha: "pdf" }
+  ];
+  const repo = fakeRepository({ entries });
+  await repo.saveEditorPost({}, { ...post, body: "![Photo](./images/photo.webp)\n[[pdf:./attachments/slides.pdf]]" }, "old", "original", []);
+  const changes = repo.calls.find(call => call.method === "POST" && call.endpoint.endsWith("/git/trees")).body.tree;
+  assert.ok(changes.some(e => e.path === "content/blog/winter-hike/attachments/slides.pdf" && e.sha === "pdf"));
+  assert.ok(changes.some(e => e.path === "content/blog/old/images/photo.webp" && e.sha === null));
+  const deleting = fakeRepository({ entries });
+  await deleting.deleteEditorPost({}, "old", "original");
+  assert.deepEqual(deleting.calls.find(call => call.method === "POST" && call.endpoint.endsWith("/git/trees")).body.tree.map(e => [e.path, e.sha]), entries.map(e => [e.path, null]));
+});
+test("post-relative media URLs and PDF references resolve without allowing path traversal", () => {
+  const { assetPath, assetUrl, referencedAssets } = load("src/lib/blog-assets.ts");
+  assert.equal(assetUrl("winter-hike", "./images/photo.webp"), "/blog/winter-hike/media/images/photo.webp");
+  assert.equal(assetUrl("winter-hike", "./attachments/slides.pdf"), "/blog/winter-hike/media/attachments/slides.pdf");
+  assert.deepEqual([...referencedAssets("[[pdf:./attachments/slides.pdf]]")], ["./attachments/slides.pdf"]);
+  assert.throws(() => assetPath("winter-hike", "./images/../../secret.pdf"));
 });

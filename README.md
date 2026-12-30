@@ -1,6 +1,6 @@
 # Tarun's portfolio and writing site
 
-This is a Next.js portfolio with a GitHub-backed writing editor. Blog posts are Markdown files under `content/blog/`; uploaded images are committed under `public/uploads/`. The editor writes directly to the configured GitHub branch, so the hosting provider can build and publish those content commits without a database.
+This is a Next.js portfolio with a GitHub-backed writing editor. Each blog post is a self-contained folder under `content/blog/<slug>/`, with `index.md`, `images/` and `attachments/` as needed. Markdown uses relative links such as `./images/photo.webp` and `[[pdf:./attachments/slides.pdf]]`. The editor writes directly to the configured GitHub branch, so the hosting provider can build and publish those content commits without a database.
 
 ## GitHub editor setup
 
@@ -25,7 +25,7 @@ Visit `/admin` after signing in. The post list reads the current GitHub branch d
 - Create a post, choose a publication date, and optionally customize its URL. Existing URLs remain stable when their titles change unless you explicitly edit the URL field.
 - Write Markdown using the toolbar, keyboard shortcuts, or plain text. Switch between Write, Split, and Preview; the preview uses the same renderer as the public blog.
 - Drag one or more images into the Markdown field at the desired insertion point, paste an image from the clipboard, or use the Image button. The editor inserts Markdown automatically and shows a local preview. It accepts JPEG, PNG, WebP, GIF and AVIF; large photos are optimized locally, and images must be at most 3 MiB after optimization.
-- Save draft or Publish. The editor first stages referenced images as Git blobs without updating the branch, then commits the Markdown and images together. A failed save keeps the editor contents and can be retried. A stale revision or URL collision is rejected rather than overwriting another post.
+- Save draft or Publish. The editor first stages referenced images as Git blobs without updating the branch, then commits the Markdown and attachments together. Use the PDF button to attach a PDF (up to 4 MiB). Renaming a post moves its folder and deleting it removes its folder, including its media. A failed save keeps the editor contents and can be retried. A stale revision or URL collision is rejected rather than overwriting another post.
 - Unsaved changes and attached image bytes are stored in IndexedDB for recovery in the same browser. Switching posts prompts before discarding unsaved changes. Cmd/Ctrl+S saves according to the current post's draft status.
 - The public site updates after the hosting provider deploys the commit. Drafts are excluded from the public site, but remain visible in repository history if the repository is public.
 

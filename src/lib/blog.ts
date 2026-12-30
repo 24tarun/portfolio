@@ -32,20 +32,17 @@ export function parsePost(slug: string, source: string): Post {
 }
 
 export async function getPosts(includeDrafts = false): Promise<Post[]> {
-  let files: string[];
-  try { files = await readdir(contentDir); } catch { return []; }
-  const posts = await Promise.all(files.filter((file) => file.endsWith(".md")).map(async (file) => {
-    const post = parsePost(file.slice(0, -3), await readFile(path.join(contentDir, file), "utf8"));
-    return post;
-  }));
+  let directories: import("node:fs").Dirent[];
+  try { directories = await readdir(contentDir, { withFileTypes: true }); } catch { return []; }
+  const posts = await Promise.all(directories.filter(entry => entry.isDirectory() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.name)).map(entry => getPost(entry.name)));
   return posts
-    .filter((post) => includeDrafts || !post.draft)
+    .filter((post): post is Post => post !== null && (includeDrafts || !post.draft))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getPost(slug: string) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
-  try { return parsePost(slug, await readFile(path.join(contentDir, `${slug}.md`), "utf8")); }
+  try { return parsePost(slug, await readFile(path.join(contentDir, slug, "index.md"), "utf8")); }
   catch { return null; }
 }
 

@@ -1,23 +1,22 @@
 import type { Post } from "./blog";
+import { PENDING_ASSET, referencedAssets } from "./blog-assets";
+export { referencedAssets } from "./blog-assets";
 
 export type EditorPost = Post & { revision?: string };
 export type PendingImage = { path: string; name: string; blob: Blob };
 export type StagedImage = { path: string; sha: string };
 export const IMAGE_LIMIT = 3 * 1024 * 1024;
-export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif";
+export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf";
+export const PDF_LIMIT = 4 * 1024 * 1024;
 export const IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif",
 };
-export const IMAGE_PATH = /^\/uploads\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/;
+export const IMAGE_PATH = PENDING_ASSET;
 export const SHA = /^[a-f0-9]{40}$/;
-export function referencedImages(body: string): Set<string> {
-  const result = new Set<string>();
-  for (const match of body.matchAll(/!\[[^\]\n]*\]\((\/uploads\/[^)\s]+)\)/g)) result.add(match[1]);
-  return result;
-}
+export const referencedImages = referencedAssets;
 export function imageMarkdown(name: string, path: string) {
   const alt = name.replace(/\.[^.]+$/, "").replace(/[\[\]\\\r\n]/g, " ").trim();
-  return `![${alt}](${path})`;
+  return path.endsWith(".pdf") ? `[[pdf:${path}]]` : `![${alt}](${path})`;
 }
 export function insertAt(body: string, start: number, end: number, content: string, block = false) {
   const before = body.slice(0, start);

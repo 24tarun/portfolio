@@ -8,4 +8,4 @@ On December 7, I presented on energy use in LLM inference for my AI Systems semi
 
 it was fun and i prepared well, but i stuttered and blanked out times, However i answered all questions during the discussion but just while explaining the slides, i was like didn't i already say this?
  
-[[pdf:/llm-inference-energy-impact.pdf]]
+[[pdf:./attachments/llm-inference-energy-impact.pdf]]

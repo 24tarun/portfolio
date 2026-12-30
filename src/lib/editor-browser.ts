@@ -1,4 +1,4 @@
-import { IMAGE_LIMIT, IMAGE_TYPES, type EditorPost, type PendingImage } from "./blog-editor";
+import { IMAGE_LIMIT, IMAGE_TYPES, PDF_LIMIT, type EditorPost, type PendingImage } from "./blog-editor";
 
 export type Recovery = { post: EditorPost; urlSlug: string; images: PendingImage[] };
 function openRecovery(): Promise<IDBDatabase> {
@@ -38,7 +38,11 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
 }
 
 export async function prepareImage(file: File): Promise<PendingImage> {
-  if (!IMAGE_TYPES[file.type] || !file.size) throw new Error(`${file.name}: choose a JPEG, PNG, WebP, GIF or AVIF image.`);
+  if (file.type === "application/pdf" && file.size) {
+    if (file.size > PDF_LIMIT) throw new Error(`${file.name}: PDFs must be at most 4 MiB.`);
+    return { path: `./attachments/${crypto.randomUUID()}.pdf`, name: file.name, blob: file };
+  }
+  if (!IMAGE_TYPES[file.type] || !file.size) throw new Error(`${file.name}: choose a JPEG, PNG, WebP, GIF, AVIF or PDF file.`);
   let blob: Blob = file;
   // Preserve animation and transparency in GIFs. Other large photos are compressed locally.
   if (file.type !== "image/gif" && file.size > 800 * 1024) {
@@ -60,7 +64,7 @@ export async function prepareImage(file: File): Promise<PendingImage> {
     } finally { bitmap.close(); }
   }
   if (blob.size > IMAGE_LIMIT) throw new Error(`${file.name}: image exceeds 3 MiB after optimization. Resize it or choose a smaller file.`);
-  return { path: `/uploads/${crypto.randomUUID()}.${IMAGE_TYPES[blob.type]}`, name: file.name, blob };
+  return { path: `./images/${crypto.randomUUID()}.${IMAGE_TYPES[blob.type]}`, name: file.name, blob };
 }
 
 // Match the textarea's rendered text layout and locate the closest caret at the drop point.

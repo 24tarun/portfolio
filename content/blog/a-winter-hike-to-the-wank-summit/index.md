@@ -16,12 +16,12 @@ I looked at the routes and the conditions. There was a level 2 avalanche warning
 
 On Saturday, 26 December 2026, we reached Garmisch-Partenkirchen at 06:55 in the morning. It was still dark, and we could see the moonlit mountains, the Zugspitze and Alpspitze rising above the town. It was gorgeous.
 
-![Moonlit mountains above Garmisch-Partenkirchen](/uploads/wank-2026/moon-over-wank.webp)
+![Moonlit mountains above Garmisch-Partenkirchen](./images/moon-over-wank.webp)
 
 As we hiked up, we passed lots of little streams, and the views just kept getting better. Eventually, we made it to the Wank summit at 1,780 metres.
 
 This was probably the nicest and best-maintained Gipfelkreuz I have seen. The crosses on other mountains I had visited were covered in stickers and graffiti. This one was beautifully maintained, and Holy Jesus Christ in gold was glistening.
 
-![Hiking poles overlooking the snowy Alpine panorama on Wank](/uploads/wank-2026/mountain-view.webp)
+![Hiking poles overlooking the snowy Alpine panorama on Wank](./images/mountain-view.webp)
 
 The hike was demanding but doable, and the snow was practically twinkling under the sun. We took the cable car back down.

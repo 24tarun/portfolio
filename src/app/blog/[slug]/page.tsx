@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPost } from "@/lib/blog";
+import { assetUrl } from "@/lib/blog-assets";
 import { Markdown } from "@/components/markdown";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <h1>{post.title}</h1>
         <time dateTime={post.date}>{post.date}</time>
       </header>
-      <Markdown source={post.body} />
+      <Markdown source={post.body} resolveImage={url => assetUrl(slug, url)} />
     </article>
     <footer><span>Tarun Hariharan</span></footer>
   </main>;

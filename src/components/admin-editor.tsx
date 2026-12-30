@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type ClipboardEvent, type KeyboardEvent } from "react";
+import { assetUrl } from "@/lib/blog-assets";
 import { Markdown } from "./markdown";
 import { IMAGE_ACCEPT, imageMarkdown, insertAt, localDate, referencedImages, validDate, type EditorPost, type PendingImage, type StagedImage } from "@/lib/blog-editor";
 import { caretAtPoint, prepareImage, recover, storeRecovery } from "@/lib/editor-browser";
@@ -55,7 +56,15 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
     void refresh();
     recover(login).then(value => {
       if (!active || !value) return;
-      setPost(value.post); setUrlSlug(value.urlSlug); setImages(value.images);
+      // Recover images queued before the per-post folder migration.
+      let body = value.post.body;
+      const recovered = value.images.map(image => {
+        if (!/^\/uploads\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/.test(image.path)) return image;
+        const relative = "./images/" + image.path.split("/").pop();
+        body = body.replaceAll("(" + image.path + ")", "(" + relative + ")");
+        return { ...image, path: relative };
+      });
+      setPost({ ...value.post, body }); setUrlSlug(value.urlSlug); setImages(recovered);
       setDirty(true); setMessage("Recovered unsaved work from this browser.");
     }).catch(() => { if (active) setRecoveryError("Local recovery is unavailable in this browser."); })
       .finally(() => { if (active) setReady(true); });
@@ -137,7 +146,7 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
   }
   async function attach(files: File[], range = selection.current) {
     if (!files.length || busyRef.current || !ready) return;
-    busyRef.current = true; setBusy("Preparing images…"); setMessage("");
+    busyRef.current = true; setBusy("Preparing attachments…"); setMessage("");
     const added: PendingImage[] = [];
     const errors: string[] = [];
     try {
@@ -151,7 +160,7 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
         insert(added.map(image => imageMarkdown(image.name, image.path)).join("\n\n"), true, range);
         if (view === "write") setView("split");
       }
-      setMessage([added.length ? `${added.length} image${added.length === 1 ? "" : "s"} ready. Uploads happen when you save.` : "", ...errors].filter(Boolean).join(" "));
+      setMessage([added.length ? `${added.length} attachment${added.length === 1 ? "" : "s"} ready. Uploads happen when you save.` : "", ...errors].filter(Boolean).join(" "));
     } finally { busyRef.current = false; setBusy(""); }
   }
   function drop(event: DragEvent<HTMLTextAreaElement>) {
@@ -185,7 +194,7 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
       const staged: StagedImage[] = [];
       for (let i = 0; i < attachments.length; i++) {
         const image = attachments[i];
-        setBusy(`Uploading image ${i + 1} of ${attachments.length}…`);
+        setBusy(`Uploading attachment ${i + 1} of ${attachments.length}…`);
         const form = new FormData(); form.set("path", image.path); form.set("file", image.blob, image.name);
         staged.push(await readResponse<StagedImage>(await fetch("/api/blog/upload", { method: "POST", body: form })));
       }
@@ -206,7 +215,7 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
   }
   saveRef.current = save;
   async function remove() {
-    if (!post.slug || !post.revision || busyRef.current || !window.confirm(`Delete “${post.title}” from the website?`)) return;
+    if (!post.slug || !post.revision || busyRef.current || !window.confirm(`Delete “${post.title}” and its attachments from the website?`)) return;
     busyRef.current = true; setBusy("Deleting…"); setMessage("");
     try {
       await readResponse(await fetch(`/api/blog/posts/${post.slug}?revision=${post.revision}`, { method: "DELETE" }));
@@ -255,7 +264,7 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
         <div className="studio-toolbar">
           <div className="studio-format" role="group" aria-label="Markdown formatting">
             {([{ label: "Bold", text: "B", action: () => format("**", "**") }, { label: "Italic", text: "I", action: () => format("*", "*") }, { label: "Heading", text: "H2", action: () => formatBlock("## ", "Heading") }, { label: "List", text: "• List", action: () => formatBlock("- ", "List item") }, { label: "Quote", text: "❝", action: () => formatBlock("> ", "Quote") }, { label: "Code", text: "`code`", action: () => format("`", "`", "code") }, { label: "Link", text: "Link", action: () => format("[", "](https://)", "link text") }]).map(item => <button key={item.label} aria-label={item.label} title={item.label} disabled={disabled || view === "preview"} onMouseDown={event => event.preventDefault()} onClick={item.action}>{item.text}</button>)}
-            <button disabled={disabled || view === "preview"} onMouseDown={event => event.preventDefault()} onClick={() => { trackSelection(); picker.current?.click(); }}>+ Image</button>
+            <button disabled={disabled || view === "preview"} onMouseDown={event => event.preventDefault()} onClick={() => { trackSelection(); picker.current?.click(); }}>+ Image / PDF</button>
             <input ref={picker} type="file" accept={IMAGE_ACCEPT} multiple hidden onChange={(event: ChangeEvent<HTMLInputElement>) => { void attach(Array.from(event.currentTarget.files || [])); event.currentTarget.value = ""; }} />
           </div>
           <div className="studio-view" role="group" aria-label="Editor view">{(["write", "split", "preview"] as const).map(item => <button key={item} aria-pressed={view === item} className={view === item ? "active" : ""} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
@@ -264,11 +273,11 @@ export function AdminEditor({ login, name }: { login: string; name: string }) {
           <div className={`studio-source ${view === "preview" ? "studio-pane-hidden" : ""} ${dragging ? "dragging" : ""}`}>
             <textarea aria-label="Post body (Markdown)" ref={editor} spellCheck value={post.body} disabled={disabled} placeholder="Start writing here…" onChange={event => { update({ body: event.target.value }); trackSelection(); }} onSelect={trackSelection} onClick={trackSelection} onKeyUp={trackSelection} onKeyDown={onEditorKey} onPaste={paste}
               onDragOver={event => { if (event.dataTransfer.types.includes("Files")) { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDragging(true); } }} onDragLeave={() => setDragging(false)} onDrop={drop} />
-            <p className="studio-hint">Drop images at any point in the text, paste from your clipboard, or use + Image. Images upload when you save.</p>
+            <p className="studio-hint">Drop images or PDFs into the text, paste images from your clipboard, or use + Image / PDF. Files upload when you save.</p>
           </div>
-          {view !== "write" && <div ref={previewPane} className="studio-preview" aria-label="Post preview"><div className="studio-preview-inner"><h1>{post.title || "Untitled post"}</h1><time>{post.date}</time><Markdown source={post.body} resolveImage={url => previews[url] || url} />{!post.body && <p className="studio-muted">Your preview will appear here.</p>}</div></div>}
+          {view !== "write" && <div ref={previewPane} className="studio-preview" aria-label="Post preview"><div className="studio-preview-inner"><h1>{post.title || "Untitled post"}</h1><time>{post.date}</time><Markdown source={post.body} resolveImage={url => previews[url] || assetUrl(post.slug, url)} />{!post.body && <p className="studio-muted">Your preview will appear here.</p>}</div></div>}
         </div>
-        <div className="studio-status"><span>{wordCount} words · {wordCount ? Math.max(1, Math.ceil(wordCount / 220)) : 0} min read{dirty && pendingCount ? ` · ${pendingCount} attached image${pendingCount === 1 ? "" : "s"}` : ""}</span><span>{ready && dirty && !recoveryError ? "Recovery copy on this device" : ""}</span></div>
+        <div className="studio-status"><span>{wordCount} words · {wordCount ? Math.max(1, Math.ceil(wordCount / 220)) : 0} min read{dirty && pendingCount ? ` · ${pendingCount} attached file${pendingCount === 1 ? "" : "s"}` : ""}</span><span>{ready && dirty && !recoveryError ? "Recovery copy on this device" : ""}</span></div>
         {recoveryError && <p className="studio-muted" role="status">{recoveryError}</p>}
         {message && <p className="studio-message" role="status">{message}</p>}
         <div className="studio-actions">

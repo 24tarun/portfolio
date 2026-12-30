@@ -10,4 +10,4 @@ The central idea is to take a training image and progressively add Gaussian nois
 
 I also covered the variational training objective and the practical sampling procedure, then finished with later improvements. In particular, DDIMs make sampling faster by allowing the process to move across larger timestep gaps instead of taking every denoising step. The presentation helped me organize the mathematical details—from the Markov process and training loss to image generation—into one account of how DDPMs work and how later methods build on them.
 
-[[pdf:/ddpm-gmcv25.pdf]]
+[[pdf:./attachments/ddpm-gmcv25.pdf]]

@@ -12,7 +12,7 @@ function inline(text: string, resolveImage: ImageResolver): ReactNode[] {
     if (match.index > index) result.push(text.slice(index, match.index));
     if (match[1].startsWith("!")) result.push(<img key={match.index} src={resolveImage(match[3])} alt={match[2]} />);
     else if (match[4]) {
-      const href = match[5];
+      const href = resolveImage(match[5]);
       result.push(/^(https?:|mailto:|\/)/.test(href) ? <a key={match.index} href={href}>{match[4]}</a> : match[4]);
     } else if (match[6]) result.push(<strong key={match.index}>{match[6]}</strong>);
     else if (match[7]) result.push(<code key={match.index}>{match[7]}</code>);
@@ -34,7 +34,7 @@ export function Markdown({ source, resolveImage = identityImage }: { source: str
   const unordered = /^[-*+]\s+/;
   const ordered = /^\d+\.\s+/;
   const quote = /^>\s?/;
-  const pdf = /^\[\[pdf:(\/[a-z0-9._/-]+\.pdf)\]\]$/i;
+  const pdf = /^\[\[pdf:((?:\.\/|\/)[a-z0-9._/-]+\.pdf)\]\]$/i;
   const picture = /^!\[[^\]]*\]\([^)]+\)$/;
   const divider = /^(-{3,}|_{3,}|\*{3,})$/;
   const isBoundary = (text: string) => !text.trim() || [heading, unordered, ordered, quote, pdf, picture, divider, /^```/].some(pattern => pattern.test(text.trim()));
@@ -57,7 +57,7 @@ export function Markdown({ source, resolveImage = identityImage }: { source: str
       blocks.push(<Tag key={key}>{text}</Tag>); index++; continue;
     }
     const embedded = line.match(pdf);
-    if (embedded) { blocks.push(<iframe key={key} className="presentation-embed" src={embedded[1]} title="Presentation slides" />); index++; continue; }
+    if (embedded) { blocks.push(<iframe key={key} className="presentation-embed" src={resolveImage(embedded[1])} title="Presentation slides" />); index++; continue; }
     if (divider.test(line)) { blocks.push(<hr key={key} />); index++; continue; }
     if (picture.test(line)) { blocks.push(<p className="image-block" key={key}>{inline(line, resolveImage)}</p>); index++; continue; }
     if (quote.test(line)) {
